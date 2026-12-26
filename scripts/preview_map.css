@@ -1,0 +1,57 @@
+#filterSections [hidden],#mapViewSurface #detailBackBtn[hidden],#mapChips:empty,#mapReturn:empty,#mapRecovery:empty{display:none!important}
+#filterSections .filter-section{padding-top:2px;border-color:#cad7e6}
+#filterSections .filter-section-header{margin:0}
+#filterSections .filter-expand-button{
+  display:flex;align-items:center;justify-content:space-between;min-width:0;
+  min-height:34px;margin:0;border:0;padding:0 4px;background:transparent;text-align:left
+}
+#filterSections .filter-expand-button::after{content:'⌄';color:#245599;font-size:17px}
+#filterSections .filter-expand-button[aria-expanded=true]::after{transform:rotate(180deg)}
+#filterSections .filter-expand-button:hover,#filterSections .filter-expand-button:focus-visible{background:#e5efff}
+#filterSections .filter-section-header>button:last-child{
+  min-width:44px;padding:5px;border:0;border-radius:6px;background:#edf4ff;color:#174aa2;font:600 12px Arial;cursor:pointer
+}
+#filterSections .filter-list{margin:4px 0;padding:2px}
+#filterSections .filter-chip{height:auto;min-height:29px;border-radius:5px}
+#filterSections .filter-chip[aria-disabled=true]:not(:has(:checked)){color:#68778f;background:#edf2f8;opacity:.75}
+#filterSections .chip-name{white-space:normal}
+#filterSections #clearAllFilters{display:block}
+#findCity{width:100%;box-sizing:border-box;border:1px solid #acbfd6;border-radius:7px;padding:8px;margin:5px 0;font:inherit}
+#mapChips,#mapRecovery,#mapReturn{display:flex;gap:5px;flex-wrap:wrap;align-items:center;color:#102546;font-size:13px}
+#mapChips button,#mapRecovery button,#mapReturn button,#fitCities,.show-matches{
+  min-height:32px;padding:6px 10px;border:0;border-radius:7px;color:#164eba;background:#e7efff;font:700 12px Arial;cursor:pointer
+}
+#mapRecovery,#mapReturn{flex-direction:column;background:white;border-radius:12px;padding:12px;box-shadow:0 4px 16px #18304c20;margin-bottom:8px}
+#mapRecovery button,#mapReturn button,.show-matches{width:100%}
+#mapRecovery button:first-of-type,#mapReturn button:first-of-type,#fitCities{background:#235be6;color:white}
+#mapChips button:focus-visible,#filterSections .filter-option:focus-visible{outline:2px solid #174aa2;outline-offset:-2px}
+#searchResults{background:#fff;overscroll-behavior:contain}
+#searchResults .search-result-status{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#38567c}
+@media(max-width:768px){
+  #mapViewSurface :is(#filterSections button,#filterSections .filter-chip,#findCity,#mapChips button,#mapRecovery button,#mapReturn button,#searchControl button,#openFilterBtn,#closeFilterBtn,#areaControl button){
+    min-height:44px;min-width:44px;box-sizing:border-box
+  }
+  #mapViewSurface #filterSections .filter-chip{height:auto}
+  #findCity,#locationSearch{font-size:16px}
+  #searchControl,#openFilterBtn{height:44px}
+  #searchResults{top:46px}
+  #mapChips,#mapRecovery,#mapReturn{position:absolute;z-index:1301;left:10px;right:10px;top:var(--mobile-panel-top)}
+  #mapChips{right:106px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #mapChips button{background:#fff;border-radius:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;padding:6px}
+  #mapRecovery{top:calc(var(--mobile-panel-top) + 70px);max-height:40dvh;overflow:auto;flex-wrap:nowrap;z-index:1302}
+  #mapReturn{flex-direction:row;justify-content:center;padding:5px;z-index:1550}
+  #mapReturn button{width:auto;flex:1}
+  #mapReturn strong{width:100%;text-align:center;font-size:11px}
+  body:is(.mobile-filters-open,.mobile-search-open) :is(#mapChips,#mapRecovery,#mapReturn),
+  #mapViewSurface:has(#mapReturn:not(:empty)) :is(#mapChips,#locationCounter,#areaControl),
+  #mapViewSurface:has(#mapRecovery:not(:empty)) :is(#previewEnvBadge,#areaControl){display:none!important}
+  #mapViewSurface #filter-panel{max-height:calc(100dvh - 190px)}
+  #mapViewSurface #previewEnvBadge{top:auto;bottom:74px;left:10px;right:auto}
+  body.mobile-filters-open #previewEnvBadge{visibility:hidden}
+  #mapChips:has(button:nth-child(4)){flex-wrap:wrap;background:#fff;padding:4px;border-radius:12px;max-height:25dvh;overflow-y:auto}
+  #mapViewSurface:has(#mapChips button:nth-child(4)) #mapRecovery{top:calc(var(--mobile-panel-top) + 25dvh + 10px)}
+  #mapViewSurface:has(#mapChips button:nth-child(4)) #areaControl{visibility:hidden}
+}
+@media(min-width:769px){
+  #mapViewSurface #previewEnvBadge{right:50%;transform:translateX(50%);padding:6px 12px;font-size:10px;top:18px}
+}

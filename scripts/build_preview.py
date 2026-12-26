@@ -1939,6 +1939,41 @@ mapSurface.appendChild(node);
 """
 
 
+def preview_map_logic() -> str:
+    """Swap only Map handlers. Production always uses the original FILTER_LOGIC."""
+    logic = FILTER_LOGIC
+    source = (ROOT / "scripts/preview_map.js").read_text(encoding="utf-8")
+    # Each section begins at a named handler and ends before the next shared handler.
+    blocks = source.split("// @end-before ")
+    for block in blocks[1:]:
+        end, replacement = block.split("\n", 1)
+        start = replacement.split("(", 1)[0] + "("
+        if logic.count(start) != 1 or logic.count(end) != 1:
+            raise RuntimeError(f"Preview Map handler boundary changed: {start} .. {end}")
+        logic = logic[:logic.index(start)] + replacement + logic[logic.index(end, logic.index(start)):]
+    for old, new in [
+        ("requestAnimationFrame(function(){ map.invalidateSize({pan:false}); });", """requestAnimationFrame(function(){
+var container = map.getContainer();
+if(map.getSize().x !== container.clientWidth || map.getSize().y !== container.clientHeight){
+map.invalidateSize({pan:false});
+}
+});"""),
+        ("applyViewTitle();", blocks[0] + "\napplyViewTitle();"),
+        ("var initialSelections = {", "var initialSelections = {cities:[],"),
+        ("states:getSelectedValues", "cities:getSelectedValues('.cityCheckbox'),states:getSelectedValues"),
+        ("if(selections.states.length){ count++; }", "if(selections.cities.length){ count++; }\nif(selections.states.length){ count++; }"),
+        ("'.stateCheckbox,.categoryCheckbox'", "'.stateCheckbox,.categoryCheckbox,.cityCheckbox'"),
+        ("selections.states.slice()", "selections.cities.slice().sort().forEach(value=>params.append('city',value));\nselections.states.slice()"),
+        ("var selectedStates = new Set", "restoreCities(params);\nvar selectedStates = new Set"),
+        ("if(target){\nactiveArea = null;", "if(target && !currentFilteredMarkers.includes(target)){\nactiveArea = null;"),
+        ("selectedStoreId = nextId;", "selectedStoreId = nextId;\nshowReturnActions();"),
+        ("setTimeout(function(){ item.marker.openPopup(); },80);", "setTimeout(function(){ if(selectedStoreId === item.store.ID) item.marker.openPopup(); },80);"),
+        ("setTimeout(function(){ marker.openPopup(); },300);", "setTimeout(function(){ if(selectedStoreId === item.store.ID) marker.openPopup(); },300);"),
+    ]:
+        logic = replace_once(logic, old, new, old)
+    return logic
+
+
 def build_page(brands: list[dict[str, str]], *, preview: bool, noindex: bool) -> str:
     html = SOURCE.read_text(encoding="utf-8")
     if preview:
@@ -2008,8 +2043,6 @@ def build_page(brands: list[dict[str, str]], *, preview: bool, noindex: bool) ->
         "state GeoJSON path",
     )
 
-    filter_logic_start = html.index('function applyFilters(){')
-    filter_logic_end = html.index("\nfetch('/Germany_border_sehr_hoch.geo.json')", filter_logic_start)
     gallery_config = json.loads(GALLERY_CONFIG_SOURCE.read_text(encoding="utf-8"))
     for entry in gallery_config["performanceGallery"].values():
         if entry["url"] is not None and not entry["url"].startswith("https://"):
@@ -2017,7 +2050,23 @@ def build_page(brands: list[dict[str, str]], *, preview: bool, noindex: bool) ->
     config_json = json.dumps(gallery_config, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     gallery_logic = "var STORE_GALLERY_CONFIG = " + config_json + ";\n"
     gallery_logic += (ROOT / "scripts/store_gallery.js").read_text(encoding="utf-8")
-    logic = replace_once(FILTER_LOGIC, '/* STORE_GALLERY_LOGIC */', gallery_logic, "gallery logic")
+    if preview:
+        html = replace_once(html, "\n5.4\n);", "\n5.4,{animate:false}\n);", "initial mobile zoom")
+        css = (ROOT / "scripts/preview_map.css").read_text(encoding="utf-8")
+        html = replace_once(html, "</style>", css + "\n</style>", "Preview Map CSS")
+        html = replace_once(html, "    complete: function(results) {", """    error: mapDataError,
+    complete: function(results) {
+        if(!results.data.some(row => row.ID && Number.isFinite(parseFloat(row.Latitude)) && Number.isFinite(parseFloat(row.Longitude)))){
+            mapDataError();
+            return;
+        }""", "Map CSV load")
+        html = replace_once(html, "Papa.parse(", """function mapDataError(){
+    document.getElementById('showingCount').textContent = 'Could not load locations. Reload to retry.';
+}
+Papa.parse(""", "CSV parser")
+    logic = replace_once(preview_map_logic() if preview else FILTER_LOGIC, '/* STORE_GALLERY_LOGIC */', gallery_logic, "gallery logic")
+    filter_logic_start = html.index('function applyFilters(){')
+    filter_logic_end = html.index("\nfetch('/Germany_border_sehr_hoch.geo.json')", filter_logic_start)
     html = html[:filter_logic_start] + logic + html[filter_logic_end:]
     return "\n".join(line.rstrip() for line in html.splitlines()) + "\n"
 
