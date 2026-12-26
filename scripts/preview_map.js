@@ -94,7 +94,7 @@ function fitResults(){
     setMobileFiltersOpen(false);
     const left = isMobileFiltersLayout() ? 0 : byId('filter-panel').getBoundingClientRect().right;
     map.fitBounds(currentFilteredMarkers.map(item => item.marker.getLatLng()),{
-        paddingTopLeft:[left+35,isMobileFiltersLayout()?175:55],paddingBottomRight:[45,85],maxZoom:16,animate:false
+        paddingTopLeft:[left+35,isMobileFiltersLayout()?175:(selection?165:55)],paddingBottomRight:[45,85],maxZoom:16,animate:false
     });
 }
 function filterCityOptions(){
@@ -159,6 +159,255 @@ function alias(text){
         斯图加特:'stuttgart',波恩:'bonn',纽伦堡:'nurnberg',北威州:'nordrhein-westfalen'};
     return Object.hasOwn(names,q) ? names[q] : q;
 }
+// Selection links are snapshots. Only explicit star clicks change this browser's shortlist.
+const storageKey = 'vplink:preview:shortlist:'+(mapView.brand?.slug || mapView.mode);
+const saved = new Set();
+let selection = null;
+let temporary = false;
+const openList = action('',()=>{
+    closeLookup();
+    renderList();
+    dialog.showModal();
+});
+openList.id = 'openShortlist';
+const banner = document.createElement('div');
+banner.id = 'selectionBanner';
+const dialog = document.createElement('dialog');
+dialog.id = 'shortlist';
+dialog.setAttribute('aria-labelledby','shortlistTitle');
+dialog.innerHTML = '<header><strong id="shortlistTitle"></strong></header><div role="status"></div><section></section><footer></footer>';
+const rows = dialog.querySelector('section');
+const status = dialog.querySelector('[role=status]');
+const showList = action('Show on map',()=>showSaved());
+const shareList = action('Share shortlist',async()=>{
+    const url = selectionUrl(saved).href;
+    if(isMobileFiltersLayout() && navigator.share){
+        try{ await navigator.share({url}); return; }
+        catch(error){ if(error.name === 'AbortError') return; }
+    }
+    try{
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link copied';
+    }catch{
+        const field = document.createElement('input');
+        field.readOnly = true;
+        field.value = url;
+        field.setAttribute('aria-label','Copy shortlist link');
+        status.replaceChildren(field);
+        field.select();
+    }
+});
+const clearList = action('Clear all',()=>{
+    if(confirm('Remove all locations from your shortlist?')){
+        saved.clear();
+        saveChanges();
+    }
+});
+const closeList = action('×',()=>dialog.close());
+closeList.setAttribute('aria-label','Close shortlist');
+dialog.querySelector('header').append(closeList);
+dialog.querySelector('footer').append(showList,shareList,clearList);
+mapSurface.append(openList,banner,dialog);
+
+function selectionUrl(ids){
+    const url = new URL(location.pathname,location.origin);
+    url.search = '?selection='+Array.from(ids).join(',');
+    return url;
+}
+function restoreSelection(){
+    const params = new URLSearchParams(location.search);
+    selection = null;
+    if(params.has('selection') && params.get('view') !== 'gallery'){
+        const ids = new Set(params.getAll('selection').flatMap(s=>s.split(',')));
+        const valid = pageScopeMarkers.filter(item=>ids.has(item.store.ID));
+        selection = history.state?.shortlistMap && saved.size ? saved : new Set(valid.map(item=>item.store.ID));
+        history.replaceState(history.state,'',selectionUrl(selection));
+    }
+}
+function initializeShortlist(){
+    try{
+        const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if(Array.isArray(ids)) for(const id of ids) if(findScopedStore(id)) saved.add(id);
+    }catch{ temporary = true; }
+    refreshStars();
+    restoreSelection();
+    map.on('popupopen',({popup})=>{
+        const id = popup._source.locationStoreId;
+        const title = popup.getElement().querySelector('h3');
+        if(title && findScopedStore(id)){
+            title.before(star(id));
+        }
+    });
+}
+function updateStar(button){
+    const active = saved.has(button.dataset.favorite);
+    button.textContent = active?'★':'☆';
+    button.setAttribute('aria-pressed',String(active));
+    button.title = active?'Remove from shortlist':'Add to shortlist';
+    button.setAttribute('aria-label',button.title+' · '+button.dataset.favorite);
+}
+function star(id){
+    const button = action('',event=>{
+        event.stopPropagation();
+        if(saved.has(id)) saved.delete(id);
+        else saved.add(id);
+        saveChanges();
+    });
+    button.onkeydown = event=>event.stopPropagation();
+    button.dataset.favorite = id;
+    updateStar(button);
+    return button;
+}
+function refreshStars(){
+    openList.textContent = 'Shortlist ('+saved.size+')';
+    openList.classList.toggle('temporary',temporary);
+    document.querySelectorAll('[data-favorite]').forEach(updateStar);
+}
+function saveChanges(){
+    if(!temporary){
+        try{ localStorage.setItem(storageKey,JSON.stringify([...saved])); }
+        catch{ temporary = true; }
+    }
+    refreshStars();
+    if(dialog.open) renderList();
+    if(selection !== saved) return;
+    if(!saved.size) return leaveSelection();
+    if(selectedStoreId && !saved.has(selectedStoreId)){
+        map.closePopup();
+        setSelectedStore(null);
+    }
+    applyFilters();
+}
+function renderList(){
+    byId('shortlistTitle').textContent = openList.textContent;
+    status.textContent = temporary?'Storage unavailable. Saved for this visit only.':'';
+    rows.replaceChildren();
+    for(const button of [showList,shareList,clearList]) button.disabled = !saved.size;
+    if(!saved.size) rows.textContent = 'No saved locations yet. Select ☆ on a location to add it here.';
+    for(const id of saved){
+        const item = findScopedStore(id);
+        const row = document.createElement('div');
+        const detail = action(item.store.StoreName,()=>showSaved(item));
+        const meta = document.createElement('small');
+        meta.textContent = [item.store.City,item.store.StoreType,'ID '+id].join(' · ');
+        detail.append(meta);
+        row.append(detail,star(id));
+        rows.append(row);
+    }
+}
+function showSaved(item){
+    dialog.close();
+    if(selection !== saved){
+        // Return to the map itself. Reopening a direct ID would clear its area and zoom.
+        const origin = new URL(location.href);
+        origin.searchParams.delete('id');
+        history.replaceState({...history.state,mapOrigin:{
+            scroll:selectedStoreId?resultsScrollTop:byId('locationsList').scrollTop,panel:byId('filter-panel').scrollTop
+        }},'',origin);
+        history.pushState({shortlistMap:true},'',selectionUrl(saved));
+        excursion = null;
+        selection = saved;
+        activeArea = null;
+        areaPrompt = false;
+        map.closePopup();
+        setSelectedStore(null);
+        setSelections({cities:[],states:[],categories:[],brands:[]});
+        applyFilters();
+    }
+    map.closePopup();
+    setSelectedStore(null);
+    if(!isMobileFiltersLayout()) setDesktopPanelCollapsed(false);
+    if(item){
+        selectSearchResult(item);
+    }else fitResults();
+}
+function leaveSelection(){
+    dialog.close();
+    if(selection === saved) return history.back();
+    history.pushState({},'',location.pathname);
+    selection = null;
+    map.closePopup();
+    setSelectedStore(null);
+    applyFilters();
+    fitResults();
+}
+function renderSelection(items){
+    mapSurface.classList.toggle('selection-map',!!selection);
+    if(selection && document.body.classList.contains('desktop-panel-collapsed')) setDesktopPanelCollapsed(false);
+    banner.replaceChildren();
+    if(!selection) return;
+    const local = selection === saved;
+    const n = new Set(items.map(item=>item.store.City).filter(Boolean)).size;
+    const title = document.createElement('strong');
+    title.textContent = local?'Your shortlist':'Shared selection';
+    const counts = document.createElement('span');
+    counts.textContent = items.length+' location'+(items.length===1?'':'s')+' · '+n+(n===1?' city':' cities');
+    title.append(counts);
+    banner.append(title,action(local?'← Back to map':'Show all',leaveSelection));
+}
+
+// Keep the hover card independent of Leaflet's popup and its photo carousel.
+const finePointer = matchMedia('(hover:hover) and (pointer:fine) and (min-width:769px)');
+let hoverTimer, highlighted;
+const peek = document.createElement('div');
+peek.id = 'markerPeek';
+mapSurface.append(peek);
+function hidePeek(){
+    clearTimeout(hoverTimer);
+    peek.replaceChildren();
+    highlighted?.classList.remove('row-highlight');
+    highlighted = null;
+}
+function linkRow(row,item){
+    row.append(star(row.dataset.storeId));
+    function highlight(){
+        if(!finePointer.matches) return;
+        hidePeek();
+        const marker = isClusterMode ? markerCluster.getVisibleParent(item.marker) : item.displayMarker;
+        highlighted = marker?.getElement();
+        highlighted?.classList.add('row-highlight');
+    }
+    row.onmouseenter = highlight;
+    row.onmouseleave = hidePeek;
+    row.addEventListener('focusin',highlight);
+    row.addEventListener('focusout',hidePeek);
+}
+function previewPoint(event){
+    const marker = event.target;
+    const item = findScopedStore(marker.locationStoreId);
+    hidePeek();
+    if(!finePointer.matches || !item) return;
+    hoverTimer = setTimeout(async()=>{
+        if(!marker.getElement() || !currentFilteredMarkers.includes(item) || currentView !== 'map') return;
+        const store = item.store;
+        const name = document.createElement('strong');
+        name.textContent = store.StoreName;
+        const meta = document.createElement('small');
+        meta.textContent = [store.City,store.StoreType,'ID '+store.ID].join(' · ');
+        name.append(meta);
+        peek.replaceChildren(name);
+        const point = map.latLngToContainerPoint(marker.getLatLng());
+        const left = point.x+peek.offsetWidth+30 < mapSurface.clientWidth ? point.x+22 : point.x-peek.offsetWidth-22;
+        peek.style.left = Math.max(4,left)+'px';
+        peek.style.top = Math.max(4,Math.min(point.y-40,mapSurface.clientHeight-peek.offsetHeight-8))+'px';
+        try{
+            const entry = await discoverStorePhotos(store.ID,1);
+            if(!name.isConnected || !entry.photos.length) return;
+            const img = new Image();
+            img.alt = '';
+            img.onload = ()=>{ if(name.isConnected) peek.prepend(img); };
+            img.src = entry.photos[0];
+        }catch{ /* Text remains available if the first image cannot be verified. */ }
+    },300);
+}
+map.on('layeradd',({layer})=>{
+    if(!layer.locationStoreId) return;
+    layer.off('mouseover',previewPoint).on('mouseover',previewPoint);
+    layer.off('mouseout click remove',hidePeek).on('mouseout click remove',hidePeek);
+});
+map.on('movestart popupopen',hidePeek);
+finePointer.addEventListener('change',hidePeek);
+window.addEventListener('blur',hidePeek);
 // @end-before function restoreFilterFocus(
 function updateFilterSection(group,selections){
     const open = expandedFilterSection === group.key;
@@ -213,11 +462,13 @@ function renderFilterSections(selections,focusTarget){
 // @end-before function clearFilter(
 function applyFilters(focusTarget){
     const selections = getFilterSelections();
-    const items = matching(selections);
+    hidePeek();
+    const items = selection ? pageScopeMarkers.filter(item=>selection.has(item.store.ID)) : matching(selections);
+    renderSelection(items);
     window.renderMarkers(items);
     updateStats(items);
     renderFilterSections(selections,focusTarget);
-    renderActions(selections,items.length);
+    if(!selection) renderActions(selections,items.length);
     updateMobileFilterButton(selections);
     updateResultsList(items);
     updateAreaControls();
@@ -403,6 +654,8 @@ function initializeSearch(){
     });
     // Restore city checkboxes before the shared view router reads the other URL dimensions.
     window.addEventListener('popstate',event=>{
+        dialog.close();
+        restoreSelection();
         const params = new URLSearchParams(location.search);
         restoreCities(params);
         excursion = event.state?.mapTrip || null;
@@ -412,6 +665,7 @@ function initializeSearch(){
         closeLookup();
         requestAnimationFrame(()=>{
             showReturnActions();
+            if(selection) return fitResults();
             const origin = event.state?.mapOrigin;
             if(origin){
                 map.setView([Number(params.get("lat")),Number(params.get("lng"))],Number(params.get("z")),{animate:false,reset:true});

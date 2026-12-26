@@ -1958,6 +1958,11 @@ if(map.getSize().x !== container.clientWidth || map.getSize().y !== container.cl
 map.invalidateSize({pan:false});
 }
 });"""),
+        ("window.pageScopeMarkers = pageScopeMarkers;", "window.pageScopeMarkers = pageScopeMarkers;\ninitializeShortlist();"),
+        ("row.append(name,meta,directions);", "row.append(name,meta,directions);\nlinkRow(row,item);"),
+        ("content.dataset.storeId = selectedStoreId;", "content.dataset.storeId = selectedStoreId;\ncontent.querySelector('h3').before(star(selectedStoreId));"),
+        ("var url = shareUrl();", "var url = selection && currentView === 'map' ? selectionUrl(selection) : shareUrl();"),
+        ("initializeUrlState();", "initializeUrlState();\nif(selection) fitResults();"),
         ("applyViewTitle();", blocks[0] + "\napplyViewTitle();"),
         ("var initialSelections = {", "var initialSelections = {cities:[],"),
         ("states:getSelectedValues", "cities:getSelectedValues('.cityCheckbox'),states:getSelectedValues"),
@@ -2052,6 +2057,7 @@ def build_page(brands: list[dict[str, str]], *, preview: bool, noindex: bool) ->
     gallery_logic += (ROOT / "scripts/store_gallery.js").read_text(encoding="utf-8")
     if preview:
         html = replace_once(html, "\n5.4\n);", "\n5.4,{animate:false}\n);", "initial mobile zoom")
+        html = replace_once(html, "var lastSegment =", "if(segments.at(-1)==='index.html') segments.pop();\nvar lastSegment =", "Preview index route")
         css = (ROOT / "scripts/preview_map.css").read_text(encoding="utf-8")
         html = replace_once(html, "</style>", css + "\n</style>", "Preview Map CSS")
         html = replace_once(html, "    complete: function(results) {", """    error: mapDataError,
