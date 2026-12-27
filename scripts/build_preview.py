@@ -1990,8 +1990,8 @@ params.set('radius',[activeArea.lat,activeArea.lng,activeArea.km,activeArea.id |
 params.set('bbox'"""),
             ("function parseAreaBounds(value){", """function parseAreaBounds(value){
 if(!value) return readRadius();"""),
-            ("function syncUrlState(){", "function syncUrlState(){\nif(draft || tour) return;"),
-            ("function showAreaPrompt(){", "function showAreaPrompt(){\nif(draft || tour) return;"),
+            ("function syncUrlState(){", "function syncUrlState(){\nif(draft || tour || density) return;"),
+            ("function showAreaPrompt(){", "function showAreaPrompt(){\nif(draft || tour || density) return;"),
             ("updateStoreGallery(items);\n    syncUrlState();", "updateStoreGallery(items);\n    refreshTools();\n    syncUrlState();"),
             ("content.querySelector('h3').before(star(selectedStoreId));",
              "content.querySelector('h3').before(star(selectedStoreId));\naddCenterButton(content,item);"),

@@ -66,3 +66,14 @@ body:not(.presenting) :is(#slide,#exitTour){display:none!important}
 @media(max-width:768px){
   #mapViewSurface.radius-active #areaControl:has(#searchAreaBtn[hidden]){display:none}
 }
+
+#mapViewSurface.density-open :is(.leaflet-marker-pane,.leaflet-shadow-pane,.leaflet-popup-pane,#clusterToggleBtn){display:none!important}
+#mapViewSurface .density-count{pointer-events:auto;cursor:pointer;border:0;border-radius:50%;width:44px;height:44px;color:white;font:bold 16px Arial}
+#mapViewSurface .density-count:focus-visible{outline:3px solid #102546;box-shadow:0 0 0 5px white}
+#mapViewSurface #toolsPanel .density-row{display:flex;align-items:center;gap:10px;text-align:left}
+.density-row span{background:#194bb2;color:white;padding:5px 9px;border-radius:6px}
+#mapViewSurface.density-open #toolsPanel{max-height:calc(100% - 36px)}
+@media(max-width:768px){
+  #mapViewSurface.density-open #toolsPanel{max-height:45%}
+  #mapViewSurface.density-open #toolsPanel header{position:sticky;top:0;background:#f7fbff;z-index:1}
+}

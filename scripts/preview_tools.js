@@ -40,7 +40,12 @@ function toolHeader(title){
     close.focus({preventScroll:true});
 }
 function closeTools(restore=true){
-    const previous = draft;
+    const previous = draft || density;
+    if(density){
+        grid.clearLayers();
+        mapSurface.classList.remove('density-open');
+        density = null;
+    }
     if(previous && restore) map.setView(previous.view,previous.zoom,{animate:false});
     draft = null;
     toolsPanel.hidden = true;
@@ -132,7 +137,8 @@ function refreshTools(){
     byId('searchAreaBtn').textContent = activeArea?.km ? 'Replace radius with this area' : 'Search this area';
     if(draft || tour) return;
     drawArea(activeArea);
-    if(!toolsPanel.hidden) showInsights();
+    if(density) showDensity();
+    else if(!toolsPanel.hidden) showInsights();
 }
 function addCenterButton(container,item){
     if(!toolsPanel.hidden && !draft) closeTools(false);
@@ -244,6 +250,129 @@ function renderRadius(fitCircle){
             paddingBottomRight:[25,mobile?toolsPanel.offsetHeight+40:35]});
     }
 }
+
+// Spherical azimuthal equidistant projection in km, using Leaflet's Earth radius.
+// Outside radius searches the origin stays fixed at the national map center.
+function densityCells(items){
+    const origin = activeArea?.km ? activeArea : {lat:51.1657,lng:10.4515};
+    const rad = Math.PI/180, R = L.CRS.Earth.R/1000;
+    const sin = Math.sin(origin.lat*rad), cos = Math.cos(origin.lat*rad);
+    function point(x,y){
+        const r = Math.hypot(x,y);
+        if(!r) return L.latLng(origin.lat,origin.lng);
+        const s = Math.sin(r/R), c = Math.cos(r/R);
+        return L.latLng(Math.asin(c*sin+y*s*cos/r)/rad,
+            origin.lng+Math.atan2(x*s,r*cos*c-y*sin*s)/rad);
+    }
+    const cells = new Map();
+    for(const item of items){
+        const ll = item.marker.getLatLng();
+        const lat = ll.lat*rad, dl = (ll.lng-origin.lng)*rad;
+        const east = Math.cos(lat)*Math.sin(dl);
+        const north = cos*Math.sin(lat)-sin*Math.cos(lat)*Math.cos(dl);
+        const bearing = Math.atan2(east,north), km = map.distance(origin,ll)/1000;
+        const x = Math.round(km*Math.sin(bearing)), y = Math.round(km*Math.cos(bearing));
+        const key = x+','+y;
+        if(!cells.has(key)) cells.set(key,{
+            center:point(x,y), central:!!activeArea?.km && !x && !y, items:[],
+            corners:[point(x-.5,y-.5),point(x+.5,y-.5),point(x+.5,y+.5),point(x-.5,y+.5)]
+        });
+        cells.get(key).items.push(item);
+    }
+    return [...cells.values()].sort((a,b)=>Number(b.central)-Number(a.central)||b.items.length-a.items.length);
+}
+let density = null;
+const grid = L.layerGroup().addTo(map);
+map.createPane('densityPane').style.zIndex = 550;
+toolsMenu.append(action('Density',()=>{
+    map.stop();
+    density = {view:map.getCenter(),zoom:map.getZoom(),selected:selectedStoreId};
+    map.closePopup();
+    mapSurface.classList.add('density-open');
+    showDensity();
+    if(activeArea?.km && density.cells.length) browseGrid();
+}));
+function browseGrid(){
+    const {cells} = density;
+    const mobile = isMobileFiltersLayout();
+    const bounds = L.latLngBounds(cells.flatMap(cell=>cell.corners));
+    const left = mobile ? 10 : toolsPanel.offsetWidth+50;
+    const bottom = mobile ? toolsPanel.offsetHeight+30 : 30;
+    const z = Math.min(14,map.getBoundsZoom(bounds,false,[left+20,bottom+20]));
+    if(z<13 && !activeArea?.km){
+        focusCell(cells[0]);
+        return;
+    }
+    const zoom = Math.max(13,z);
+    const center = map.project(bounds.getCenter(),zoom).add([(20-left)/2,(bottom-20)/2]);
+    map.setView(map.unproject(center,zoom),zoom,{animate:false});
+}
+function focusCell(cell){
+    const mobile = isMobileFiltersLayout(), z = Math.max(14,map.getZoom());
+    const offset = mobile ? [0,(toolsPanel.offsetHeight+20)/2] : [-toolsPanel.offsetWidth/2,0];
+    map.setView(map.unproject(map.project(cell.center,z).add(offset),z),z,{animate:false});
+}
+function inspectCell(cell){
+    toolHeader(cell.central?'Center cell':'Density');
+    toolsPanel.append(toolText('strong',cell.items.length+(cell.items.length===1?' location':' locations')+' · 1 km × 1 km'),
+        action('Back to grid',()=>showDensity(cell)));
+    for(const item of cell.items){
+        toolsPanel.append(action('ID '+item.store.ID+' · '+item.store.StoreName,()=>{
+            closeTools(false);
+            selectStore(item);
+        }));
+    }
+    focusCell(cell);
+}
+function showDensity(returnTo){
+    toolHeader('Density');
+    const cells = densityCells(currentFilteredMarkers);
+    const total = currentFilteredMarkers.length;
+    toolsPanel.append(toolText('small',filterSummary()+(activeArea ? activeArea.km ? ' / '+activeArea.km+' km':' / Map area':'')),
+        toolText('strong',total+(total===1?' location':' locations')+' in '+cells.length+(cells.length===1?' occupied cell':' occupied cells')),
+        toolText('small','1 km × 1 km · Darker blue means more locations.'),
+        action(isClusterMode?'Back to clusters':'Back to pins',()=>closeTools()));
+    if(activeArea) toolsPanel.append(action('Clear area',clearArea));
+    const hint = action('Zoom in to see cells',browseGrid);
+    toolsPanel.append(hint);
+    if(!total) toolsPanel.append(toolText('p','No matching locations. Close Density to adjust filters.'));
+    for(const cell of cells){
+        const ids = cell.items.map(i=>i.store.ID).join(', ');
+        const label = (cell.central?'Center cell':cell.items[0].store.City)+' · ID '+ids;
+        const row = action(label,()=>inspectCell(cell));
+        row.className = 'density-row';
+        row.prepend(toolText('span',cell.items.length));
+        toolsPanel.append(row);
+        cell.label = label;
+        if(returnTo && cell.center.equals(returnTo.center)) row.focus();
+    }
+    density.cells = cells;
+    density.hint = hint;
+    drawDensity();
+}
+function drawDensity(){
+    grid.clearLayers();
+    if(!density) return;
+    const {cells,hint} = density;
+    hint.hidden = !cells.length || map.getZoom()>=13;
+    if(!hint.hidden) return;
+    for(const cell of cells){
+        const n = cell.items.length;
+        const color = ['#aaceff','#2664d5','#103e99','#092664'][Math.min(n,4)-1];
+        const open = ()=>inspectCell(cell);
+        L.polygon(cell.corners,{weight:1,color:'#194bb2',fillColor:color,fillOpacity:.78,
+            bubblingMouseEvents:false}).on('click',open).addTo(grid);
+        const button = action(String(n),open);
+        button.setAttribute('aria-label',cell.label);
+        button.className = 'density-count';
+        button.style.background = color;
+        if(n===1) button.style.color = '#102546';
+        L.DomEvent.disableClickPropagation(button);
+        L.marker(cell.center,{pane:'densityPane',keyboard:false,interactive:false,
+            icon:L.divIcon({html:button,className:'density-label',iconSize:[44,44]})}).addTo(grid);
+    }
+}
+map.on('zoomend',drawDensity);
 
 // Present a snapshot without changing the live markers, filters, URL or shortlist.
 const present = action('Present',()=>{
