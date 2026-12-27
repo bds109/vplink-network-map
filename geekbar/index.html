@@ -1927,6 +1927,119 @@ body{font-family:Arial,Helvetica,sans-serif;overflow:hidden}
  #galleryBrandTitle{font-size:11px}
 }
 
+#filterSections [hidden],#mapViewSurface #detailBackBtn[hidden],#mapChips:empty,#mapReturn:empty,#mapRecovery:empty{display:none!important}
+#filterSections .filter-section{padding-top:2px;border-color:#cad7e6}
+#filterSections .filter-section-header{margin:0}
+#filterSections .filter-expand-button{
+  display:flex;align-items:center;justify-content:space-between;min-width:0;
+  min-height:34px;margin:0;border:0;padding:0 4px;background:transparent;text-align:left
+}
+#filterSections .filter-expand-button::after{content:'⌄';color:#245599;font-size:17px}
+#filterSections .filter-expand-button[aria-expanded=true]::after{transform:rotate(180deg)}
+#filterSections .filter-expand-button:hover,#filterSections .filter-expand-button:focus-visible{background:#e5efff}
+#filterSections .filter-section-header>button:last-child{
+  min-width:44px;padding:5px;border:0;border-radius:6px;background:#edf4ff;color:#174aa2;font:600 12px Arial;cursor:pointer
+}
+#filterSections .filter-list{margin:4px 0;padding:2px}
+#filterSections .filter-chip{height:auto;min-height:29px;border-radius:5px}
+#filterSections .filter-chip[aria-disabled=true]:not(:has(:checked)){color:#68778f;background:#edf2f8;opacity:.75}
+#filterSections .chip-name{white-space:normal}
+#filterSections #clearAllFilters{display:block}
+#findCity{width:100%;box-sizing:border-box;border:1px solid #acbfd6;border-radius:7px;padding:8px;margin:5px 0;font:inherit}
+#mapChips,#mapRecovery,#mapReturn{display:flex;gap:5px;flex-wrap:wrap;align-items:center;color:#102546;font-size:13px}
+#mapChips button,#mapRecovery button,#mapReturn button,#fitCities,.show-matches{
+  min-height:32px;padding:6px 10px;border:0;border-radius:7px;color:#164eba;background:#e7efff;font:700 12px Arial;cursor:pointer
+}
+#mapRecovery,#mapReturn{flex-direction:column;background:white;border-radius:12px;padding:12px;box-shadow:0 4px 16px #18304c20;margin-bottom:8px}
+#mapRecovery button,#mapReturn button,.show-matches{width:100%}
+#mapRecovery button:first-of-type,#mapReturn button:first-of-type,#fitCities{background:#235be6;color:white}
+#mapChips button:focus-visible,#filterSections .filter-option:focus-visible{outline:2px solid #174aa2;outline-offset:-2px}
+#searchResults{background:#fff;overscroll-behavior:contain}
+#searchResults .search-result-status{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#38567c}
+@media(max-width:768px){
+  #mapViewSurface :is(#filterSections button,#filterSections .filter-chip,#findCity,#mapChips button,#mapRecovery button,#mapReturn button,#searchControl button,#openFilterBtn,#closeFilterBtn,#areaControl button){
+    min-height:44px;min-width:44px;box-sizing:border-box
+  }
+  #mapViewSurface #filterSections .filter-chip{height:auto}
+  #findCity,#locationSearch{font-size:16px}
+  #searchControl,#openFilterBtn{height:44px}
+  #searchResults{top:46px}
+  #mapChips,#mapRecovery,#mapReturn{position:absolute;z-index:1301;left:10px;right:10px;top:var(--mobile-panel-top)}
+  #mapChips{right:106px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #mapChips button{background:#fff;border-radius:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;padding:6px}
+  #mapRecovery{top:calc(var(--mobile-panel-top) + 70px);max-height:40dvh;overflow:auto;flex-wrap:nowrap;z-index:1302}
+  #mapReturn{flex-direction:row;justify-content:center;padding:5px;z-index:1550}
+  #mapReturn button{width:auto;flex:1}
+  #mapReturn strong{width:100%;text-align:center;font-size:11px}
+  body:is(.mobile-filters-open,.mobile-search-open) :is(#mapChips,#mapRecovery,#mapReturn),
+  #mapViewSurface:has(#mapReturn:not(:empty)) :is(#mapChips,#locationCounter,#areaControl),
+  #mapViewSurface:has(#mapRecovery:not(:empty)) :is(#previewEnvBadge,#areaControl){display:none!important}
+  #mapViewSurface #filter-panel{max-height:calc(100dvh - 190px)}
+  #mapViewSurface #previewEnvBadge{top:auto;bottom:74px;left:10px;right:auto}
+  body.mobile-filters-open #previewEnvBadge{visibility:hidden}
+  #mapChips:has(button:nth-child(4)){flex-wrap:wrap;background:#fff;padding:4px;border-radius:12px;max-height:25dvh;overflow-y:auto}
+  #mapViewSurface:has(#mapChips button:nth-child(4)) #mapRecovery{top:calc(var(--mobile-panel-top) + 25dvh + 10px)}
+  #mapViewSurface:has(#mapChips button:nth-child(4)) #areaControl{visibility:hidden}
+}
+@media(min-width:769px){
+  #mapViewSurface #previewEnvBadge{right:50%;transform:translateX(50%);padding:6px 12px;font-size:10px;top:18px}
+}
+
+#openShortlist,#selectionBanner,#markerPeek,#shortlist{
+  color:#102546;background:#fffffff5;border:1px solid white;border-radius:12px;
+  box-shadow:0 4px 18px #18304c26;font:600 13px/1.4 Arial,sans-serif
+}
+#openShortlist,#selectionBanner,#markerPeek{position:absolute;z-index:1301}
+#openShortlist{right:20px;top:104px;min-height:44px;padding:0 12px;color:#174aa2;cursor:pointer}
+#openShortlist.temporary::after{content:'This visit only';display:block;font-size:10px}
+#shortlist{width:min(440px,90vw);padding:14px;box-sizing:border-box;max-height:85dvh}
+#shortlist[open]{display:flex;flex-direction:column;gap:8px}
+#shortlist::backdrop{background:#0f274a55}
+#shortlist :is(header,footer,section>div),#selectionBanner{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#shortlist header{font-size:18px}
+#shortlist section{overflow:auto;overscroll-behavior:contain;padding:4px}
+#shortlist section>div{border-top:1px solid #dae4ef;padding:5px 0}
+#shortlist button,#selectionBanner button,#mapViewSurface button[data-favorite]{
+  min-width:44px;min-height:44px;border:0;border-radius:9px;background:#edf4ff;color:#174aa2;font:700 13px Arial;cursor:pointer
+}
+#shortlist section button:first-child{flex:1;background:transparent;text-align:left;overflow-wrap:anywhere}
+#shortlist footer button{flex:1;padding:6px}
+#shortlist footer button:first-child{background:#235be6;color:white}
+#shortlist button:disabled{opacity:.5;cursor:default}
+#shortlist input{box-sizing:border-box;width:100%;font-size:16px}
+#shortlist small,#markerPeek small,#selectionBanner span{display:block;margin-top:4px;color:#445b78;font:400 12px/1.4 Arial}
+#mapViewSurface button[data-favorite]{font-size:24px;line-height:1}
+#mapViewSurface button[data-favorite][aria-pressed=true]{background:#225ae3;color:white}
+#mapViewSurface .location-row{position:relative;padding-right:56px}
+.location-row [data-favorite]{position:absolute;top:8px;right:6px}
+#detailContent [data-favorite],.leaflet-popup-content [data-favorite]{float:right;margin:0 4px 4px 7px}
+#selectionBanner{left:calc(var(--desktop-panel-inset) + var(--desktop-panel-width) + 16px);top:18px;padding:5px 6px 5px 12px;gap:18px}
+#selectionBanner:empty,#markerPeek:empty,
+#mapViewSurface.selection-map :is(#filterSections,#areaPanel,#areaControl,#detailShowAllBtn,#searchControl,#mapChips,#mapRecovery,#openFilterBtn,#mapReturn){display:none!important}
+#markerPeek{pointer-events:none;width:220px;min-height:56px;display:flex;gap:10px;align-items:center;padding:10px;overflow-wrap:anywhere;z-index:1600}
+#markerPeek img{width:54px;flex:none;height:56px;object-fit:cover;border-radius:7px}
+.leaflet-marker-icon.row-highlight{outline:4px solid #f97316;outline-offset:3px;border-radius:50%;filter:drop-shadow(0 0 4px white)}
+@media(max-width:768px){
+  #openShortlist{top:var(--mobile-top-row);right:102px;padding:0 7px;font-size:12px}
+  body.mobile-search-open #openShortlist{display:none}
+  .selection-map #openShortlist{right:10px}
+  #selectionBanner{left:8px;right:112px;top:6px;gap:2px;font-size:12px;padding-left:7px}
+  #selectionBanner span{font-size:11px}
+  #mapViewSurface.selection-map #locationCounter{display:none!important}
+}
+@media(min-width:769px){
+  #mapViewSurface.selection-map #closeFilterBtn{display:none}
+}
+@media(max-width:355px){
+  #mapViewSurface #showingCount{position:absolute;top:calc(100% + 54px);left:0}
+  #mapViewSurface:has(#mapChips:not(:empty)) #showingCount,body.mobile-filters-open #showingCount{visibility:hidden}
+}
+@media(max-width:768px){
+  #mapViewSurface:has(.leaflet-popup) :is(#locationCounter,#showingCount,#mapChips){display:none!important}
+  #searchControl:not(.is-search-open){width:max-content}
+  .leaflet-popup-content [data-favorite]{float:left;margin-right:10px}
+}
+
 </style>
 </head>
 
@@ -2189,6 +2302,7 @@ var BRAND_CONFIG = [{"slug": "geekbar", "label": "Geekbar", "column": "Geekbar"}
 
 function resolveMapView(){
 var segments = window.location.pathname.split('/').filter(Boolean);
+if(segments.at(-1)==='index.html') segments.pop();
 var lastSegment = segments.length ? segments[segments.length - 1] : '';
 if(lastSegment === 'network-overview'){
 return {mode:'overview',brand:null};
@@ -2218,7 +2332,7 @@ if(window.innerWidth <= 768){
 
 map.setView(
 [51.1657,10.4515],
-5.4
+5.4,{animate:false}
 );
 
 }
@@ -2843,6 +2957,9 @@ popupAnchor:[0,-25]
 
 
 
+function mapDataError(){
+    document.getElementById('showingCount').textContent = 'Could not load locations. Reload to retry.';
+}
 Papa.parse(
 '/VPL门店地图信息.csv?v=' + Date.now(),
 {
@@ -2850,7 +2967,12 @@ Papa.parse(
     download: true,
     header: true,
 
+    error: mapDataError,
     complete: function(results) {
+        if(!results.data.some(row => row.ID && Number.isFinite(parseFloat(row.Latitude)) && Number.isFinite(parseFloat(row.Longitude)))){
+            mapDataError();
+            return;
+        }
 
         results.data.forEach(function(store) {
     var germanState = stateNameMap[store.State];
@@ -3062,7 +3184,7 @@ return getSelectedValues('.brandCheckbox');
 
 function getFilterSelections(){
 return {
-states:getSelectedValues('.stateCheckbox'),
+cities:getSelectedValues('.cityCheckbox'),states:getSelectedValues('.stateCheckbox'),
 categories:getSelectedValues('.categoryCheckbox'),
 brands:getSelectedBrands()
 };
@@ -3139,54 +3261,23 @@ return getCategoryFilterItems();
 return renderBrandFilter();
 }
 
-function updateFilterSection(group,selectedValues){
-var container = document.getElementById(group.containerId);
-var summary = document.getElementById(group.summaryId);
-var toggle = document.getElementById(group.toggleId);
-var total = container.querySelectorAll('.filter-item').length;
-var expanded = expandedFilterSection === group.key;
-var isClientBrand = group.key === 'brands' && mapView.mode === 'brand';
-
-summary.hidden = isClientBrand;
-summary.textContent = isClientBrand ? '' : (selectedValues.length ? ' · ' + selectedValues.length + ' selected' : '');
-toggle.hidden = total <= 4;
-toggle.textContent = expanded ? 'Show less' : 'Show all';
-container.classList.toggle('is-compact',!expanded);
-container.classList.toggle('is-expanded',expanded);
+function updateFilterSection(group,selections){
+    const open = expandedFilterSection === group.key;
+    const values = selections[group.key];
+    const list = byId(group.containerId);
+    const toggle = byId(group.toggleId);
+    byId(group.sectionId).hidden = group.key === 'brands' && mapView.mode === 'neutral';
+    toggle.setAttribute('aria-expanded',String(open));
+    list.hidden = !open;
+    list.className = 'filter-list is-expanded';
+    const available = list.querySelectorAll('input:not(:disabled)').length;
+    byId(group.summaryId).textContent = group.key === 'brands' && mapView.brand ? ' · '+mapView.brand.label :
+        ' · '+(values.length ? values.length+' selected' : available+' available');
 }
-
 function updateFilterSectionPresentation(selections){
-FILTER_GROUPS.forEach(function(group){
-var section = document.getElementById(group.sectionId);
-if(group.key === 'brands' && mapView.mode === 'neutral'){
-section.hidden = true;
-return;
+    FILTER_GROUPS.forEach(group=>updateFilterSection(group,selections));
+    cityInput.hidden = expandedFilterSection !== 'cities';
 }
-section.hidden = false;
-updateFilterSection(group,selections[group.key]);
-});
-}
-
-function renderFilterSection(group,items,selectedValues){
-var container = document.getElementById(group.containerId);
-container.innerHTML = '';
-sortFilterItems(items,selectedValues).forEach(function(item){
-var selected = selectedValues.includes(item.value);
-var isFixedBrand = group.key === 'brands' && mapView.mode === 'brand';
-var row = document.createElement('div');
-row.className = group.rowClass + ' filter-item' + (selected ? ' is-selected' : '');
-row.innerHTML =
-'<label class="filter-chip filter-option" tabindex="' + (isFixedBrand ? '-1' : '0') + '" role="checkbox" aria-checked="' + selected + '" aria-disabled="' + isFixedBrand + '">' +
-'<input type="checkbox" class="' + group.inputClass + '" value="' + item.value + '">' +
-'<span class="chip-name">' + item.label + '</span>' +
-'<span class="chip-count">' + item.count + '</span>' +
-'</label>';
-row.querySelector('input').checked = selected;
-row.querySelector('input').disabled = isFixedBrand;
-container.appendChild(row);
-});
-}
-
 function restoreFilterFocus(focusTarget){
 if(!focusTarget){
 return;
@@ -3204,29 +3295,37 @@ target.focus();
 }
 
 function renderFilterSections(selections,focusTarget){
-FILTER_GROUPS.forEach(function(group){
-renderFilterSection(group,filterItemsForGroup(group),selections[group.key]);
-});
-updateFilterSectionPresentation(selections);
-restoreFilterFocus(focusTarget);
+    for(const group of FILTER_GROUPS){
+        const key = group.key;
+        const list = byId(group.containerId);
+        const scope = matching(selections,activeArea,key);
+        const options = key === 'cities' ? Array.from(new Set(pageScopeMarkers.map(item=>item.store.City).filter(Boolean)),
+            value=>({value,label:value})) : filterItemsForGroup(group);
+        const scroll = list.scrollTop;
+        list.replaceChildren();
+        for(const option of sortFilterItems(options,selections[key])){
+            const selected = selections[key].includes(option.value);
+            const count = scope.filter(item=>key === 'brands' ?
+                itemMatchesBrand(item,BRAND_CONFIG.find(b=>b.slug===option.value)) : field(item,key)===option.value).length;
+            const disabled = (key==='brands' && mapView.mode==='brand') || (!count && !selected);
+            const row = document.createElement('div');
+            row.className = group.rowClass+' filter-item'+(selected?' is-selected':'');
+            row.innerHTML = '<label class="filter-chip filter-option" role="checkbox"><input type="checkbox" tabindex="-1"><span class="chip-name"></span><span class="chip-count"></span></label>';
+            const label = row.firstChild;
+            label.tabIndex = disabled ? -1 : 0;
+            label.setAttribute('aria-disabled',String(disabled));
+            label.setAttribute('aria-checked',String(selected));
+            Object.assign(label.firstChild,{className:group.inputClass,value:option.value,checked:selected,disabled});
+            label.children[1].textContent = option.label;
+            label.children[2].textContent = count;
+            list.append(row);
+        }
+        if(key === 'cities') filterCityOptions();
+        list.scrollTop = scroll;
+    }
+    updateFilterSectionPresentation(selections);
+    restoreFilterFocus(focusTarget);
 }
-
-function ensureAutoExpansion(selections,preferredGroup){
-if(preferredGroup && selections[preferredGroup].length > 4){
-expandedFilterSection = preferredGroup;
-return;
-}
-if(expandedFilterSection){
-return;
-}
-var group = FILTER_GROUPS.find(function(candidate){
-return (candidate.key !== 'brands' || mapView.mode !== 'neutral') && selections[candidate.key].length > 4;
-});
-if(group){
-expandedFilterSection = group.key;
-}
-}
-
 function toggleFilterExpansion(groupKey){
 expandedFilterSection = expandedFilterSection === groupKey ? null : groupKey;
 updateFilterSectionPresentation(getFilterSelections());
@@ -3271,6 +3370,7 @@ count.dataset.total = total;
 
 function getActiveFilterDimensionCount(selections){
 var count = 0;
+if(selections.cities.length){ count++; }
 if(selections.states.length){ count++; }
 if(selections.categories.length){ count++; }
 if(mapView.mode === 'overview' && selections.brands.length){ count++; }
@@ -3305,6 +3405,7 @@ if(content.dataset.storeId !== selectedStoreId || !content.firstElementChild){
 // The popup is the single source for field, directions and photo markup.
 content.innerHTML = buildPopupHtml(item.store);
 content.dataset.storeId = selectedStoreId;
+content.querySelector('h3').before(star(selectedStoreId));
 var photoData = content.querySelector('.photo-data');
 if(photoData){
 var media = photoData.parentElement;
@@ -3331,6 +3432,7 @@ if(!selectedStoreId && nextId){
 resultsScrollTop = document.getElementById('locationsList').scrollTop;
 }
 selectedStoreId = nextId;
+showReturnActions();
 updateSelectedStoreView();
 highlightResultRow(nextId);
 if(!nextId){ document.getElementById('locationsList').scrollTop = resultsScrollTop; }
@@ -3379,6 +3481,7 @@ String(item.store.Latitude).trim() + ',' + String(item.store.Longitude).trim();
 directions.target = '_blank';
 directions.rel = 'noopener noreferrer';
 row.append(name,meta,directions);
+linkRow(row,item);
 row.classList.toggle('is-active',row.dataset.storeId === selectedStoreId);
 list.appendChild(row);
 });
@@ -3480,38 +3583,22 @@ document.getElementById('detailShowAllBtn').addEventListener('click',showAll);
 }
 
 function applyFilters(focusTarget){
-var selections = getFilterSelections();
-ensureAutoExpansion(selections,focusTarget && focusTarget.group);
-
-var userFiltered = pageScopeMarkers.filter(function(item){
-var state = stateNameMap[item.store.State];
-var category = item.store.StoreType;
-var stateMatch = selections.states.length === 0 || selections.states.includes(state);
-var categoryMatch = selections.categories.length === 0 || selections.categories.includes(category);
-var brandMatch = mapView.mode !== 'overview' || selections.brands.length === 0 || selections.brands.some(function(slug){
-var brand = BRAND_CONFIG.find(function(candidate){ return candidate.slug === slug; });
-return itemMatchesBrand(item,brand);
-});
-return stateMatch && categoryMatch && brandMatch;
-});
-var filteredMarkers = activeArea ? userFiltered.filter(function(item){
-var point = item.marker.getLatLng();
-return point.lng >= activeArea.west && point.lng <= activeArea.east &&
-point.lat >= activeArea.south && point.lat <= activeArea.north;
-}) : userFiltered;
-
-window.renderMarkers(filteredMarkers);
-updateStats(filteredMarkers);
-renderFilterSections(selections,focusTarget);
-updateMobileFilterButton(selections);
-updateResultsList(filteredMarkers);
-updateAreaControls();
-updateSelectedStoreView();
-updateStoreGallery(filteredMarkers);
-if(urlStateReady){ syncUrlState(); }
-return filteredMarkers;
+    const selections = getFilterSelections();
+    hidePeek();
+    const items = selection ? pageScopeMarkers.filter(item=>selection.has(item.store.ID)) : matching(selections);
+    renderSelection(items);
+    window.renderMarkers(items);
+    updateStats(items);
+    renderFilterSections(selections,focusTarget);
+    if(!selection) renderActions(selections,items.length);
+    updateMobileFilterButton(selections);
+    updateResultsList(items);
+    updateAreaControls();
+    updateSelectedStoreView();
+    updateStoreGallery(items);
+    syncUrlState();
+    return items;
 }
-
 function clearFilter(groupKey,controlId){
 var group = FILTER_GROUPS.find(function(candidate){ return candidate.key === groupKey; });
 document.querySelectorAll('.' + group.inputClass).forEach(function(cb){ cb.checked = false; });
@@ -3531,7 +3618,7 @@ clearFilter('brands','clearBrandFilter');
 });
 
 function clearAllUserFilters(){
-document.querySelectorAll('.stateCheckbox,.categoryCheckbox').forEach(function(cb){
+document.querySelectorAll('.stateCheckbox,.categoryCheckbox,.cityCheckbox').forEach(function(cb){
 cb.checked = false;
 });
 if(mapView.mode === 'overview'){
@@ -3612,76 +3699,97 @@ results.hidden = true;
 document.getElementById('locationSearch').setAttribute('aria-expanded','false');
 }
 
-function renderSearchResults(matches){
-var results = document.getElementById('searchResults');
-results.innerHTML = '';
-searchResultItems = matches.slice(0,10).map(function(match){ return match.item; });
-
-if(!matches.length){
-var empty = document.createElement('div');
-empty.className = 'search-result-status';
-empty.textContent = 'No matching locations';
-results.appendChild(empty);
-}else{
-if(matches.length > 10){
-var status = document.createElement('div');
-status.className = 'search-result-status';
-status.textContent = matches.length + ' matches — showing first 10';
-results.appendChild(status);
+function renderSearchResults(matches,all = false){
+    const results = byId('searchResults');
+    const query = alias(byId('locationSearch').value);
+    results.replaceChildren();
+    function heading(text){
+        const title = document.createElement('div');
+        title.className = 'search-result-status';
+        title.textContent = text;
+        results.append(title);
+    }
+    function result(name,meta,handler){
+        const button = action('',handler);
+        button.className = 'search-result-button';
+        button.setAttribute('role','option');
+        for(const [style,text] of [['name',name],['meta',meta]]){
+            const span = document.createElement('span');
+            span.className = 'search-result-'+style;
+            span.textContent = text;
+            button.append(span);
+        }
+        results.append(button);
+    }
+    for(const key of ['cities','states']){
+        const counts = new Map();
+        for(const item of pageScopeMarkers){
+            const value = field(item,key);
+            if(value && normalizeSearchText(value).includes(query)) counts.set(value,(counts.get(value)||0)+1);
+        }
+        if(counts.size) heading(key === 'cities'?'Cities':'States');
+        for(const [value,count] of counts){
+            result(value,groups[key]+' · '+count+' locations',()=>choosePlace(key,value));
+        }
+    }
+    heading('Locations · '+matches.length+' text matches');
+    const placeCount = results.querySelectorAll('button').length;
+    for(const {item} of matches.slice(0,all?matches.length:10)){
+        const store = item.store;
+        const outside = currentFilteredMarkers.includes(item)?'':'Outside current filters · ';
+        result(store.StoreName,outside+'ID: '+store.ID+' · '+store.PostalCode+' '+store.City+' · '+store.Address,
+            ()=>selectSearchResult(item));
+    }
+    if(!all && matches.length>10){
+        const more = action('Show all '+matches.length+' matches',()=>{
+            renderSearchResults(matches,true);
+            results.querySelectorAll('button')[placeCount+10].focus();
+        });
+        more.className = 'show-matches';
+        results.append(more);
+    }
+    results.hidden = false;
+    byId('locationSearch').setAttribute('aria-expanded','true');
 }
-searchResultItems.forEach(function(item,index){
-var button = document.createElement('button');
-var name = document.createElement('span');
-var meta = document.createElement('span');
-var zipCity = [item.store.PostalCode,item.store.City].filter(Boolean).join(' ');
-button.type = 'button';
-button.className = 'search-result-button';
-button.dataset.resultIndex = index;
-button.setAttribute('role','option');
-name.className = 'search-result-name';
-name.textContent = item.store.StoreName || 'Unnamed location';
-meta.className = 'search-result-meta';
-meta.textContent = 'ID: ' + String(item.store.ID).trim() + ' · ' + (zipCity || '-') + ' · ' + (item.store.Address || '-');
-button.appendChild(name);
-button.appendChild(meta);
-results.appendChild(button);
-});
+function closeLookup(){
+    hideSearchResults();
+    byId('locationSearch').blur();
+    byId('locationSearch').value = '';
+    setMobileSearchOpen(false);
+    setMobileFiltersOpen(false);
 }
-
-results.hidden = false;
-document.getElementById('locationSearch').setAttribute('aria-expanded','true');
+function choosePlace(key,value){
+    let next = {...getFilterSelections(),[key]:[value]};
+    if(!matching(next).length){
+        if(!confirm('No matches with the current filters. Switch to '+value+' and clear conflicting filters?')) return;
+        const requested = next;
+        next = {states:[],cities:[],categories:[],brands:requested.brands,[key]:[value]};
+        if(!matching(next,null).length) next.brands = [];
+        for(const other of ['states','cities','categories']){
+            if(other !== key && matching({...next,[other]:requested[other]},null).length) next[other] = requested[other];
+        }
+        if(!matching(next).length) activeArea = null;
+    }
+    closeLookup();
+    finishTrip();
+    areaPrompt = false;
+    cityInput.value = '';
+    setSelections(next);
+    applyFilters();
+    fitResults();
 }
-
 function replaceFilterDimension(selector,value){
 var checkbox = value && document.querySelector(selector + '[value="' + CSS.escape(value) + '"]');
 document.querySelectorAll(selector).forEach(function(cb){ cb.checked = cb === checkbox; });
 }
 
 function adjustFiltersForSearchTarget(item){
-var selections = getFilterSelections();
-var state = stateNameMap[item.store.State];
-var category = item.store.StoreType;
-
-if(selections.states.length && (selections.states.length !== 1 || selections.states[0] !== state)){
-replaceFilterDimension('.stateCheckbox',state);
+    const next = getFilterSelections();
+    for(const key of Object.keys(groups)){
+        if(!accepts(item,key,next[key])) next[key] = key === 'states' ? [field(item,key)] : [];
+    }
+    setSelections(next);
 }
-if(selections.categories.length && (selections.categories.length !== 1 || selections.categories[0] !== category)){
-replaceFilterDimension('.categoryCheckbox',category);
-}
-if(mapView.mode === 'overview' && selections.brands.length){
-var targetBrands = BRAND_CONFIG.filter(function(brand){ return itemMatchesBrand(item,brand); });
-var selectedTargetBrand = targetBrands.some(function(brand){ return selections.brands.includes(brand.slug); });
-if(!selectedTargetBrand || selections.brands.some(function(slug){
-return !targetBrands.some(function(brand){ return brand.slug === slug; });
-})){
-var compatibleBrand = selections.brands.find(function(slug){
-return targetBrands.some(function(brand){ return brand.slug === slug; });
-});
-replaceFilterDimension('.brandCheckbox',compatibleBrand || (targetBrands.length ? targetBrands[0].slug : null));
-}
-}
-}
-
 function panDesktopStoreIntoVisibleMap(item,animate){
 var mapRect = map.getContainer().getBoundingClientRect();
 var panelRect = document.getElementById('filter-panel').getBoundingClientRect();
@@ -3701,37 +3809,76 @@ return;
 }
 if(isClusterMode){
 markerCluster.zoomToShowLayer(item.marker,function(){
-setTimeout(function(){ item.marker.openPopup(); },80);
+setTimeout(function(){ if(selectedStoreId === item.store.ID) item.marker.openPopup(); },80);
 });
 return;
 }
 var marker = item.displayMarker;
 if(!marker){ return; }
 map.panTo(marker.getLatLng(),{animate:true});
-setTimeout(function(){ marker.openPopup(); },300);
+setTimeout(function(){ if(selectedStoreId === item.store.ID) marker.openPopup(); },300);
 }
 
 function selectSearchResult(item){
-activeArea = null;
-areaPrompt = false;
-adjustFiltersForSearchTarget(item);
-var filtered = applyFilters();
-hideSearchResults();
-document.getElementById('locationSearch').blur();
-if(isMobileFiltersLayout()){
-setMobileFiltersOpen(false);
-setMobileSearchOpen(false);
+    if(!pageScopeMarkers.includes(item)) return;
+    closeLookup();
+    if(!currentFilteredMarkers.includes(item)){
+        if(!excursion){
+            const n = currentFilteredMarkers.length;
+            const selected = getFilterSelections();
+            excursion = {
+                label:[...selected.cities,...selected.states][0] || 'locations',
+                count:n,scroll:selectedStoreId?resultsScrollTop:byId('locationsList').scrollTop,
+                panel:byId('filter-panel').scrollTop
+            };
+            syncUrlState();
+            history.replaceState({...history.state,mapOrigin:excursion},'',location.href);
+            history.pushState({mapTrip:excursion},'',location.href);
+        }
+        activeArea = null;
+        areaPrompt = false;
+        adjustFiltersForSearchTarget(item);
+        applyFilters();
+    }
+    map.setView(item.marker.getLatLng(),16,{animate:false});
+    selectStore(item);
 }
-if(filtered.includes(item)){
-selectStore(item);
+function finishTrip(){
+    if(excursion){
+        excursion = null;
+        history.replaceState({},'',location.href);
+    }
+    map.closePopup();
+    setSelectedStore(null);
 }
+function showReturnActions(){
+    returnActions.replaceChildren();
+    byId('detailBackBtn').hidden = !!excursion;
+    if(!excursion) return;
+    const {label,count} = excursion;
+    const note = document.createElement('strong');
+    note.textContent = 'Outside current filters';
+    returnActions.append(note,action('← Back to '+label+' · '+count+' result'+(count===1?'':'s'),()=>history.back()),
+        action('Explore this area',()=>{
+            const item = findScopedStore(selectedStoreId);
+            if(item) replaceFilterDimension('.stateCheckbox',field(item,'states'));
+            finishTrip();
+            activeArea = null;
+            areaPrompt = false;
+            applyFilters();
+            fitResults();
+        }));
 }
-
 var viewportSyncTimer = null;
 function syncMapSizeAfterViewportChange(){
 clearTimeout(viewportSyncTimer);
 viewportSyncTimer = setTimeout(function(){
-requestAnimationFrame(function(){ map.invalidateSize({pan:false}); });
+requestAnimationFrame(function(){
+var container = map.getContainer();
+if(map.getSize().x !== container.clientWidth || map.getSize().y !== container.clientHeight){
+map.invalidateSize({pan:false});
+}
+});
 },80);
 }
 
@@ -3756,49 +3903,63 @@ requestAnimationFrame(syncMapSizeAfterViewportChange);
 }
 
 function initializeSearch(){
-var input = document.getElementById('locationSearch');
-var results = document.getElementById('searchResults');
-document.getElementById('openSearchBtn').addEventListener('click',function(){
-setMobileSearchOpen(true);
-});
-document.getElementById('closeSearchBtn').addEventListener('click',function(){
-setMobileSearchOpen(false);
-});
-input.addEventListener('input',function(){
-var query = normalizeSearchText(input.value);
-if(query.length < 2){
-hideSearchResults();
-return;
+    const input = byId('locationSearch');
+    const results = byId('searchResults');
+    byId('openSearchBtn').onclick = ()=>setMobileSearchOpen(true);
+    byId('closeSearchBtn').onclick = ()=>setMobileSearchOpen(false);
+    input.oninput = ()=>{
+        const query = normalizeSearchText(input.value);
+        if(query.length < 2) return hideSearchResults();
+        renderSearchResults(findSearchResults(query));
+        results.scrollTop = 0;
+    };
+    document.addEventListener('click',event=>{
+        if(!event.composedPath().includes(byId('searchControl'))){
+            if(isMobileFiltersLayout() && document.body.classList.contains('mobile-search-open')) setMobileSearchOpen(false);
+            else hideSearchResults();
+        }
+    });
+    byId('searchControl').addEventListener('keydown',event=>{
+        if(event.isComposing) return;
+        if(event.key === 'Escape'){
+            hideSearchResults();
+            if(isMobileFiltersLayout() && document.body.classList.contains('mobile-search-open')) setMobileSearchOpen(false);
+            else input.focus();
+            return;
+        }
+        if(results.hidden) return;
+        const buttons = Array.from(results.querySelectorAll('button'));
+        const index = buttons.indexOf(document.activeElement);
+        if(event.key === 'Enter' && index < 0) buttons[0]?.click();
+        if(event.key === 'ArrowDown' || event.key === 'ArrowUp'){
+            event.preventDefault();
+            const next = index + (event.key === 'ArrowDown'?1:-1);
+            (buttons[next] || input).focus();
+        }
+    });
+    // Restore city checkboxes before the shared view router reads the other URL dimensions.
+    window.addEventListener('popstate',event=>{
+        dialog.close();
+        restoreSelection();
+        const params = new URLSearchParams(location.search);
+        restoreCities(params);
+        excursion = event.state?.mapTrip || null;
+        if(params.get('view') === 'gallery') return;
+        urlStateReady = false;
+        map.stop();
+        closeLookup();
+        requestAnimationFrame(()=>{
+            showReturnActions();
+            if(selection) return fitResults();
+            const origin = event.state?.mapOrigin;
+            if(origin){
+                map.setView([Number(params.get("lat")),Number(params.get("lng"))],Number(params.get("z")),{animate:false,reset:true});
+                byId('filter-panel').scrollTop = origin.panel;
+                byId('locationsList').scrollTop = origin.scroll;
+            }
+        });
+    });
 }
-renderSearchResults(findSearchResults(query));
-});
-results.addEventListener('click',function(e){
-var button = e.target.closest('.search-result-button');
-if(!button){ return; }
-var item = searchResultItems[Number(button.dataset.resultIndex)];
-if(item){ selectSearchResult(item); }
-});
-document.addEventListener('click',function(e){
-if(!document.getElementById('searchControl').contains(e.target)){
-if(isMobileFiltersLayout()){
-setMobileSearchOpen(false);
-}else{
-hideSearchResults();
-}
-}
-});
-input.addEventListener('keydown',function(e){
-if(e.key === 'Escape'){
-if(isMobileFiltersLayout()){
-setMobileSearchOpen(false);
-}else{
-hideSearchResults();
-input.blur();
-}
-}
-});
-}
-
 function isMobileFiltersLayout(){
 return window.matchMedia('(max-width: 768px)').matches;
 }
@@ -3925,6 +4086,7 @@ function shareUrl(){
 var url = new URL(window.location.href);
 var params = new URLSearchParams();
 var selections = getFilterSelections();
+selections.cities.slice().sort().forEach(value=>params.append('city',value));
 selections.states.slice().sort().forEach(function(value){ params.append('state',value); });
 selections.categories.slice().sort().forEach(function(value){ params.append('type',value); });
 if(mapView.mode === 'overview'){
@@ -3947,7 +4109,7 @@ return url;
 
 function syncUrlState(){
 if(!urlStateReady){ return; }
-var url = shareUrl();
+var url = selection && currentView === 'map' ? selectionUrl(selection) : shareUrl();
 history.replaceState(history.state,'',url.pathname + url.search + url.hash);
 }
 
@@ -4012,6 +4174,7 @@ showShareFeedback(isMobileFiltersLayout() ? 'Unable to copy link' :
 
 function initializeUrlState(){
 var params = new URLSearchParams(window.location.search);
+restoreCities(params);
 var selectedStates = new Set(params.getAll('state').filter(function(value){
 return Object.prototype.hasOwnProperty.call(stateCount,value);
 }));
@@ -4032,7 +4195,7 @@ var requestedId = params.get('id');
 var target = requestedId && pageScopeMarkers.find(function(item){
 return String(item.store.ID).trim() === requestedId;
 });
-if(target){
+if(target && !currentFilteredMarkers.includes(target)){
 activeArea = null;
 areaPrompt = false;
 adjustFiltersForSearchTarget(target);
@@ -4447,12 +4610,424 @@ function initializeStoreGallery() {
   setStoreView(currentView,false);
 }
 
+// This setup runs inside the CSV completion callback, before initial rendering.
+const byId = id => document.getElementById(id);
+const groups = {states:'State',cities:'City',categories:'Category',brands:'Brand'};
+const citySection = byId('stateFilterContainer').cloneNode(true);
+citySection.innerHTML = citySection.innerHTML.replaceAll('State','City').replaceAll('state','city').replace('Citys','Cities');
+citySection.id = 'cityFilterContainer';
+citySection.dataset.filterSection = 'cities';
+citySection.setAttribute('aria-labelledby','cityFilterHeading');
+byId('stateFilterContainer').after(citySection);
+FILTER_GROUPS.splice(1,0,{key:'cities',inputClass:'cityCheckbox',rowClass:'city-item',containerId:'cityFilter',
+    sectionId:'cityFilterContainer',summaryId:'citySelectionSummary',toggleId:'toggleCityFilter'});
+const cityInput = document.createElement('input');
+cityInput.type = 'search';
+cityInput.placeholder = 'Find a city';
+cityInput.setAttribute('aria-label',cityInput.placeholder);
+cityInput.id = 'findCity';
+byId('cityFilter').before(cityInput);
+cityInput.oninput = filterCityOptions;
+byId('clearCityFilter').onclick = () => {
+    cityInput.value = '';
+    clearFilter('cities','clearCityFilter');
+};
+FILTER_GROUPS.forEach(group => {
+    const toggle = byId(group.toggleId);
+    toggle.hidden = false;
+    toggle.setAttribute('aria-controls',group.containerId);
+    const title = byId(group.sectionId).querySelector('.filter-section-title');
+    title.before(toggle);
+    const caption = document.createElement('span');
+    caption.className = title.className;
+    caption.id = title.id;
+    caption.append(...title.childNodes);
+    title.remove();
+    toggle.replaceChildren(caption);
+});
+function action(label,handler){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = handler;
+    return button;
+}
+const fit = action('',fitResults);
+fit.id = 'fitCities';
+byId('clearAllFilters').before(fit);
+const chips = document.createElement('div');
+chips.id = 'mapChips';
+const recovery = document.createElement('div');
+recovery.id = 'mapRecovery';
+recovery.setAttribute('aria-live','polite');
+byId('filterSections').prepend(chips,recovery);
+const returnActions = document.createElement('div');
+returnActions.id = 'mapReturn';
+byId('detailBackBtn').after(returnActions);
+let expandedChips = false;
+let excursion = history.state?.mapTrip || null;
+function positionActions(){
+    if(isMobileFiltersLayout()){
+        mapSurface.append(chips,recovery,returnActions);
+    }else{
+        byId('filterSections').prepend(chips,recovery);
+        byId('detailBackBtn').after(returnActions);
+    }
+}
+positionActions();
+matchMedia('(max-width:768px)').addEventListener('change',positionActions);
+function restoreCities(params){
+    const cities = params.getAll('city');
+    document.querySelectorAll('.cityCheckbox').forEach(cb => cb.checked = cities.includes(cb.value));
+}
+function field(item,key){
+    if(key === 'states') return stateNameMap[item.store.State];
+    return key === 'cities' ? item.store.City : item.store.StoreType;
+}
+function accepts(item,key,values){
+    if(!values.length) return true;
+    if(key !== 'brands') return values.includes(field(item,key));
+    return mapView.mode !== 'overview' || BRAND_CONFIG.some(b => values.includes(b.slug) && itemMatchesBrand(item,b));
+}
+function matching(selection,area = activeArea,except){
+    return pageScopeMarkers.filter(item => {
+        const {lat,lng} = item.marker.getLatLng();
+        return (!area || (lng >= area.west && lng <= area.east && lat >= area.south && lat <= area.north)) &&
+            Object.keys(groups).every(key => key === except || accepts(item,key,selection[key]));
+    });
+}
+function setSelections(selection){
+    for(const group of FILTER_GROUPS){
+        document.querySelectorAll('.'+group.inputClass).forEach(cb => cb.checked = selection[group.key].includes(cb.value));
+    }
+}
+function fitResults(){
+    if(!currentFilteredMarkers.length) return;
+    setMobileFiltersOpen(false);
+    const left = isMobileFiltersLayout() ? 0 : byId('filter-panel').getBoundingClientRect().right;
+    map.fitBounds(currentFilteredMarkers.map(item => item.marker.getLatLng()),{
+        paddingTopLeft:[left+35,isMobileFiltersLayout()?175:(selection?165:55)],paddingBottomRight:[45,85],maxZoom:16,animate:false
+    });
+}
+function filterCityOptions(){
+    const query = alias(cityInput.value);
+    byId('cityFilter').querySelectorAll('.filter-item').forEach(row => {
+        row.hidden = !normalizeSearchText(row.querySelector('input').value).includes(query);
+    });
+    byId('cityFilter').scrollTop = 0;
+}
+function renderActions(selection,count){
+    const choices = [];
+    for(const key of Object.keys(groups)){
+        if(key === 'brands' && mapView.mode !== 'overview') continue;
+        for(const value of selection[key]){
+            const label = key === 'brands' ? BRAND_CONFIG.find(b => b.slug === value).label : value;
+            const next = {...selection,[key]:selection[key].filter(v => v !== value)};
+            choices.push({label,key,next,area:activeArea});
+        }
+    }
+    if(activeArea) choices.push({label:'Map area',next:selection,area:null});
+    chips.replaceChildren();
+    recovery.replaceChildren();
+    function remove(choice){
+        activeArea = choice.area;
+        areaPrompt = false;
+        setSelections(choice.next);
+        applyFilters();
+    }
+    choices.forEach((choice,index) => {
+        if(index < 2 || expandedChips){
+            const text = choice.label + (['states','cities'].includes(choice.key) ? ' · '+groups[choice.key] : '');
+            chips.append(action(text+' ×',()=>remove(choice)));
+        }
+    });
+    if(choices.length <= 2) expandedChips = false;
+    if(choices.length > 2) chips.append(action(expandedChips?'Less':'+'+(choices.length-2),()=>{
+        expandedChips = !expandedChips;
+        renderActions(selection,count);
+    }));
+    fit.hidden = !selection.cities.length || !count;
+    fit.textContent = 'Fit '+count+' location'+(count===1?'':'s');
+    if(count) return;
+    const title = document.createElement('strong');
+    title.textContent = 'No matching locations';
+    recovery.append(title);
+    for(const choice of choices){
+        choice.total = matching(choice.next,choice.area).length;
+    }
+    choices.sort((a,b)=>b.total-a.total).forEach(choice=>{
+        if(choice.total) recovery.append(action('Remove '+choice.label+' · '+choice.total+' locations',()=>remove(choice)));
+    });
+    recovery.append(action('Clear all · '+pageScopeMarkers.length+' locations',()=>{
+        activeArea = null;
+        areaPrompt = false;
+        clearAllUserFilters();
+    }));
+}
+function alias(text){
+    const q = normalizeSearchText(text);
+    const names = {munich:'munchen',muenchen:'munchen',慕尼黑:'munchen',cologne:'koln',koeln:'koln',科隆:'koln',
+        duesseldorf:'dusseldorf',杜塞尔多夫:'dusseldorf',柏林:'berlin',法兰克福:'frankfurt',汉堡:'hamburg',
+        斯图加特:'stuttgart',波恩:'bonn',纽伦堡:'nurnberg',北威州:'nordrhein-westfalen'};
+    return Object.hasOwn(names,q) ? names[q] : q;
+}
+// Selection links are snapshots. Only explicit star clicks change this browser's shortlist.
+const storageKey = 'vplink:production:shortlist:'+(mapView.brand?.slug || mapView.mode);
+const saved = new Set();
+let selection = null;
+let temporary = false;
+const openList = action('',()=>{
+    closeLookup();
+    renderList();
+    dialog.showModal();
+});
+openList.id = 'openShortlist';
+const banner = document.createElement('div');
+banner.id = 'selectionBanner';
+const dialog = document.createElement('dialog');
+dialog.id = 'shortlist';
+dialog.setAttribute('aria-labelledby','shortlistTitle');
+dialog.innerHTML = '<header><strong id="shortlistTitle"></strong></header><div role="status"></div><section></section><footer></footer>';
+const rows = dialog.querySelector('section');
+const status = dialog.querySelector('[role=status]');
+const showList = action('Show on map',()=>showSaved());
+const shareList = action('Share shortlist',async()=>{
+    const url = selectionUrl(saved).href;
+    if(isMobileFiltersLayout() && navigator.share){
+        try{ await navigator.share({url}); return; }
+        catch(error){ if(error.name === 'AbortError') return; }
+    }
+    try{
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link copied';
+    }catch{
+        const field = document.createElement('input');
+        field.readOnly = true;
+        field.value = url;
+        field.setAttribute('aria-label','Copy shortlist link');
+        status.replaceChildren(field);
+        field.select();
+    }
+});
+const clearList = action('Clear all',()=>{
+    if(confirm('Remove all locations from your shortlist?')){
+        saved.clear();
+        saveChanges();
+    }
+});
+const closeList = action('×',()=>dialog.close());
+closeList.setAttribute('aria-label','Close shortlist');
+dialog.querySelector('header').append(closeList);
+dialog.querySelector('footer').append(showList,shareList,clearList);
+mapSurface.append(openList,banner,dialog);
+
+function selectionUrl(ids){
+    const url = new URL(location.pathname,location.origin);
+    url.search = '?selection='+Array.from(ids).join(',');
+    return url;
+}
+function restoreSelection(){
+    const params = new URLSearchParams(location.search);
+    selection = null;
+    if(params.has('selection') && params.get('view') !== 'gallery'){
+        const ids = new Set(params.getAll('selection').flatMap(s=>s.split(',')));
+        const valid = pageScopeMarkers.filter(item=>ids.has(item.store.ID));
+        selection = history.state?.shortlistMap && saved.size ? saved : new Set(valid.map(item=>item.store.ID));
+        history.replaceState(history.state,'',selectionUrl(selection));
+    }
+}
+function initializeShortlist(){
+    try{
+        const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if(Array.isArray(ids)) for(const id of ids) if(findScopedStore(id)) saved.add(id);
+    }catch{ temporary = true; }
+    refreshStars();
+    restoreSelection();
+    map.on('popupopen',({popup})=>{
+        const id = popup._source.locationStoreId;
+        const title = popup.getElement().querySelector('h3');
+        if(title && findScopedStore(id)){
+            title.before(star(id));
+        }
+    });
+}
+function updateStar(button){
+    const active = saved.has(button.dataset.favorite);
+    button.textContent = active?'★':'☆';
+    button.setAttribute('aria-pressed',String(active));
+    button.title = active?'Remove from shortlist':'Add to shortlist';
+    button.setAttribute('aria-label',button.title+' · '+button.dataset.favorite);
+}
+function star(id){
+    const button = action('',event=>{
+        event.stopPropagation();
+        if(saved.has(id)) saved.delete(id);
+        else saved.add(id);
+        saveChanges();
+    });
+    button.onkeydown = event=>event.stopPropagation();
+    button.dataset.favorite = id;
+    updateStar(button);
+    return button;
+}
+function refreshStars(){
+    openList.textContent = 'Shortlist ('+saved.size+')';
+    openList.classList.toggle('temporary',temporary);
+    document.querySelectorAll('[data-favorite]').forEach(updateStar);
+}
+function saveChanges(){
+    if(!temporary){
+        try{ localStorage.setItem(storageKey,JSON.stringify([...saved])); }
+        catch{ temporary = true; }
+    }
+    refreshStars();
+    if(dialog.open) renderList();
+    if(selection !== saved) return;
+    if(!saved.size) return leaveSelection();
+    if(selectedStoreId && !saved.has(selectedStoreId)){
+        map.closePopup();
+        setSelectedStore(null);
+    }
+    applyFilters();
+}
+function renderList(){
+    byId('shortlistTitle').textContent = openList.textContent;
+    status.textContent = temporary?'Storage unavailable. Saved for this visit only.':'';
+    rows.replaceChildren();
+    for(const button of [showList,shareList,clearList]) button.disabled = !saved.size;
+    if(!saved.size) rows.textContent = 'No saved locations yet. Select ☆ on a location to add it here.';
+    for(const id of saved){
+        const item = findScopedStore(id);
+        const row = document.createElement('div');
+        const detail = action(item.store.StoreName,()=>showSaved(item));
+        const meta = document.createElement('small');
+        meta.textContent = [item.store.City,item.store.StoreType,'ID '+id].join(' · ');
+        detail.append(meta);
+        row.append(detail,star(id));
+        rows.append(row);
+    }
+}
+function showSaved(item){
+    dialog.close();
+    if(selection !== saved){
+        // Return to the map itself. Reopening a direct ID would clear its area and zoom.
+        const origin = new URL(location.href);
+        origin.searchParams.delete('id');
+        history.replaceState({...history.state,mapOrigin:{
+            scroll:selectedStoreId?resultsScrollTop:byId('locationsList').scrollTop,panel:byId('filter-panel').scrollTop
+        }},'',origin);
+        history.pushState({shortlistMap:true},'',selectionUrl(saved));
+        excursion = null;
+        selection = saved;
+        activeArea = null;
+        areaPrompt = false;
+        map.closePopup();
+        setSelectedStore(null);
+        setSelections({cities:[],states:[],categories:[],brands:[]});
+        applyFilters();
+    }
+    map.closePopup();
+    setSelectedStore(null);
+    if(!isMobileFiltersLayout()) setDesktopPanelCollapsed(false);
+    if(item){
+        selectSearchResult(item);
+    }else fitResults();
+}
+function leaveSelection(){
+    dialog.close();
+    if(selection === saved) return history.back();
+    history.pushState({},'',location.pathname);
+    selection = null;
+    map.closePopup();
+    setSelectedStore(null);
+    applyFilters();
+    fitResults();
+}
+function renderSelection(items){
+    mapSurface.classList.toggle('selection-map',!!selection);
+    if(selection && document.body.classList.contains('desktop-panel-collapsed')) setDesktopPanelCollapsed(false);
+    banner.replaceChildren();
+    if(!selection) return;
+    const local = selection === saved;
+    const n = new Set(items.map(item=>item.store.City).filter(Boolean)).size;
+    const title = document.createElement('strong');
+    title.textContent = local?'Your shortlist':'Shared selection';
+    const counts = document.createElement('span');
+    counts.textContent = items.length+' location'+(items.length===1?'':'s')+' · '+n+(n===1?' city':' cities');
+    title.append(counts);
+    banner.append(title,action(local?'← Back to map':'Show all',leaveSelection));
+}
+
+// Keep the hover card independent of Leaflet's popup and its photo carousel.
+const finePointer = matchMedia('(hover:hover) and (pointer:fine) and (min-width:769px)');
+let hoverTimer, highlighted;
+const peek = document.createElement('div');
+peek.id = 'markerPeek';
+mapSurface.append(peek);
+function hidePeek(){
+    clearTimeout(hoverTimer);
+    peek.replaceChildren();
+    highlighted?.classList.remove('row-highlight');
+    highlighted = null;
+}
+function linkRow(row,item){
+    row.append(star(row.dataset.storeId));
+    function highlight(){
+        if(!finePointer.matches) return;
+        hidePeek();
+        const marker = isClusterMode ? markerCluster.getVisibleParent(item.marker) : item.displayMarker;
+        highlighted = marker?.getElement();
+        highlighted?.classList.add('row-highlight');
+    }
+    row.onmouseenter = highlight;
+    row.onmouseleave = hidePeek;
+    row.addEventListener('focusin',highlight);
+    row.addEventListener('focusout',hidePeek);
+}
+function previewPoint(event){
+    const marker = event.target;
+    const item = findScopedStore(marker.locationStoreId);
+    hidePeek();
+    if(!finePointer.matches || !item) return;
+    hoverTimer = setTimeout(async()=>{
+        if(!marker.getElement() || !currentFilteredMarkers.includes(item) || currentView !== 'map') return;
+        const store = item.store;
+        const name = document.createElement('strong');
+        name.textContent = store.StoreName;
+        const meta = document.createElement('small');
+        meta.textContent = [store.City,store.StoreType,'ID '+store.ID].join(' · ');
+        name.append(meta);
+        peek.replaceChildren(name);
+        const point = map.latLngToContainerPoint(marker.getLatLng());
+        const left = point.x+peek.offsetWidth+30 < mapSurface.clientWidth ? point.x+22 : point.x-peek.offsetWidth-22;
+        peek.style.left = Math.max(4,left)+'px';
+        peek.style.top = Math.max(4,Math.min(point.y-40,mapSurface.clientHeight-peek.offsetHeight-8))+'px';
+        try{
+            const entry = await discoverStorePhotos(store.ID,1);
+            if(!name.isConnected || !entry.photos.length) return;
+            const img = new Image();
+            img.alt = '';
+            img.onload = ()=>{ if(name.isConnected) peek.prepend(img); };
+            img.src = entry.photos[0];
+        }catch{ /* Text remains available if the first image cannot be verified. */ }
+    },300);
+}
+map.on('layeradd',({layer})=>{
+    if(!layer.locationStoreId) return;
+    layer.off('mouseover',previewPoint).on('mouseover',previewPoint);
+    layer.off('mouseout click remove',hidePeek).on('mouseout click remove',hidePeek);
+});
+map.on('movestart popupopen',hidePeek);
+finePointer.addEventListener('change',hidePeek);
+window.addEventListener('blur',hidePeek);
+
 applyViewTitle();
 pageScopeMarkers = getPageScopeMarkers();
 window.pageScopeMarkers = pageScopeMarkers;
+initializeShortlist();
 rebuildFacetCounts(pageScopeMarkers);
 
-var initialSelections = {
+var initialSelections = {cities:[],
 states:[],
 categories:[],
 brands:mapView.mode === 'brand' && mapView.brand ? [mapView.brand.slug] : []
@@ -4464,6 +5039,7 @@ initializeMobileFilters();
 initializeDesktopPanel();
 initializeStoreGallery();
 initializeUrlState();
+if(selection) fitResults();
 galleryReady = true;
 updateStoreGallery(currentFilteredMarkers);
 initializeAreaControls();

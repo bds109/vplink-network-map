@@ -1939,10 +1939,12 @@ mapSurface.appendChild(node);
 """
 
 
-def preview_map_logic() -> str:
-    """Swap only Map handlers. Production always uses the original FILTER_LOGIC."""
+def map_logic(*, preview: bool) -> str:
+    """Use the approved Map handlers in both builds, with separate local shortlists."""
     logic = FILTER_LOGIC
     source = (ROOT / "scripts/preview_map.js").read_text(encoding="utf-8")
+    if not preview:
+        source = replace_once(source, "vplink:preview:shortlist:", "vplink:production:shortlist:", "shortlist namespace")
     # Each section begins at a named handler and ends before the next shared handler.
     blocks = source.split("// @end-before ")
     for block in blocks[1:]:
@@ -2055,22 +2057,21 @@ def build_page(brands: list[dict[str, str]], *, preview: bool, noindex: bool) ->
     config_json = json.dumps(gallery_config, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     gallery_logic = "var STORE_GALLERY_CONFIG = " + config_json + ";\n"
     gallery_logic += (ROOT / "scripts/store_gallery.js").read_text(encoding="utf-8")
-    if preview:
-        html = replace_once(html, "\n5.4\n);", "\n5.4,{animate:false}\n);", "initial mobile zoom")
-        html = replace_once(html, "var lastSegment =", "if(segments.at(-1)==='index.html') segments.pop();\nvar lastSegment =", "Preview index route")
-        css = (ROOT / "scripts/preview_map.css").read_text(encoding="utf-8")
-        html = replace_once(html, "</style>", css + "\n</style>", "Preview Map CSS")
-        html = replace_once(html, "    complete: function(results) {", """    error: mapDataError,
+    html = replace_once(html, "\n5.4\n);", "\n5.4,{animate:false}\n);", "initial mobile zoom")
+    html = replace_once(html, "var lastSegment =", "if(segments.at(-1)==='index.html') segments.pop();\nvar lastSegment =", "Map index route")
+    css = (ROOT / "scripts/preview_map.css").read_text(encoding="utf-8")
+    html = replace_once(html, "</style>", css + "\n</style>", "Map CSS")
+    html = replace_once(html, "    complete: function(results) {", """    error: mapDataError,
     complete: function(results) {
         if(!results.data.some(row => row.ID && Number.isFinite(parseFloat(row.Latitude)) && Number.isFinite(parseFloat(row.Longitude)))){
             mapDataError();
             return;
         }""", "Map CSV load")
-        html = replace_once(html, "Papa.parse(", """function mapDataError(){
+    html = replace_once(html, "Papa.parse(", """function mapDataError(){
     document.getElementById('showingCount').textContent = 'Could not load locations. Reload to retry.';
 }
 Papa.parse(""", "CSV parser")
-    logic = replace_once(preview_map_logic() if preview else FILTER_LOGIC, '/* STORE_GALLERY_LOGIC */', gallery_logic, "gallery logic")
+    logic = replace_once(map_logic(preview=preview), '/* STORE_GALLERY_LOGIC */', gallery_logic, "gallery logic")
     filter_logic_start = html.index('function applyFilters(){')
     filter_logic_end = html.index("\nfetch('/Germany_border_sehr_hoch.geo.json')", filter_logic_start)
     html = html[:filter_logic_start] + logic + html[filter_logic_end:]
