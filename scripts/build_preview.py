@@ -1978,6 +1978,27 @@ map.invalidateSize({pan:false});
         ("setTimeout(function(){ marker.openPopup(); },300);", "setTimeout(function(){ if(selectedStoreId === item.store.ID) marker.openPopup(); },300);"),
     ]:
         logic = replace_once(logic, old, new, old)
+    if preview:
+        tools = (ROOT / "scripts/preview_tools.js").read_text(encoding="utf-8")
+        for old, new in [
+            ("applyViewTitle();", tools + "\napplyViewTitle();"),
+            ("(!area || (lng >=", "(!area || (area.km ? inRadius(item,area) : lng >="),
+            ("label:'Map area'", "label:activeArea.km ? activeArea.km+' km' : 'Map area'"),
+            ("if(activeArea){\nparams.set('bbox'", """if(activeArea?.km){
+params.set('radius',[activeArea.lat,activeArea.lng,activeArea.km,activeArea.id || ''].join(','));
+}else if(activeArea){
+params.set('bbox'"""),
+            ("function parseAreaBounds(value){", """function parseAreaBounds(value){
+if(!value) return readRadius();"""),
+            ("function syncUrlState(){", "function syncUrlState(){\nif(draft || tour) return;"),
+            ("function showAreaPrompt(){", "function showAreaPrompt(){\nif(draft || tour) return;"),
+            ("updateStoreGallery(items);\n    syncUrlState();", "updateStoreGallery(items);\n    refreshTools();\n    syncUrlState();"),
+            ("content.querySelector('h3').before(star(selectedStoreId));",
+             "content.querySelector('h3').before(star(selectedStoreId));\naddCenterButton(content,item);"),
+            ("title.before(star(id));", "title.before(star(id));\n            addCenterButton(title.parentElement,findScopedStore(id));"),
+            ("[showList,shareList,clearList]", "[showList,shareList,clearList,present]"),
+        ]:
+            logic = replace_once(logic, old, new, old)
     return logic
 
 
@@ -1990,6 +2011,9 @@ def build_page(brands: list[dict[str, str]], *, preview: bool, noindex: bool) ->
             "<title>VPL Germany Network Map Preview</title>\n" + PREVIEW_META,
             "preview title",
         )
+        html = replace_once(html, "function panPopupIntoView(popup){",
+                            "function panPopupIntoView(popup){\nif(!popup || !map.hasLayer(popup) || document.body.classList.contains('presenting')) return;",
+                            "ignore delayed centering after closing a popup")
         html = replace_once(html, "<body>", "<body>\n" + PREVIEW_BADGE, "preview body start")
     elif noindex:
         html = replace_once(
@@ -2060,6 +2084,8 @@ def build_page(brands: list[dict[str, str]], *, preview: bool, noindex: bool) ->
     html = replace_once(html, "\n5.4\n);", "\n5.4,{animate:false}\n);", "initial mobile zoom")
     html = replace_once(html, "var lastSegment =", "if(segments.at(-1)==='index.html') segments.pop();\nvar lastSegment =", "Map index route")
     css = (ROOT / "scripts/preview_map.css").read_text(encoding="utf-8")
+    if preview:
+        css += (ROOT / "scripts/preview_tools.css").read_text(encoding="utf-8")
     html = replace_once(html, "</style>", css + "\n</style>", "Map CSS")
     html = replace_once(html, "    complete: function(results) {", """    error: mapDataError,
     complete: function(results) {
